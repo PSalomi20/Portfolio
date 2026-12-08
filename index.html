@@ -1,0 +1,750 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Puppala Salomi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one long night sky. Fixed star canvas behind a single column; hero pairs the name, AI interests and AI skills with a draggable spiral galaxy. */
+:root {
+  --void: #07030f;
+  --deep: #120826;
+  --panel: #160b2e;
+  --violet: #9b6bff;
+  --pink: #ff5db1;
+  --text: #f0eafc;
+  --muted: #a99ecb;
+  --line: rgba(155, 107, 255, 0.25);
+  --font-display: "Unbounded", "Trebuchet MS", sans-serif;
+  --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--void);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.65;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0;
+  overflow-x: hidden;
+}
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.nebula {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 45% at 85% 8%, rgba(155, 107, 255, 0.28), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 8% 45%, rgba(255, 93, 177, 0.16), transparent 70%),
+    radial-gradient(ellipse 70% 50% at 70% 100%, rgba(110, 60, 220, 0.22), transparent 70%);
+}
+#bar { position: fixed; left: 0; top: 0; height: 3px; width: 100%; z-index: 20; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(90deg, var(--violet), var(--pink)); pointer-events: none; }
+.wrap { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; }
+a { color: var(--pink); text-decoration: none; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; border-radius: 4px; }
+
+/* nav */
+nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.6rem; align-items: center; justify-content: space-between; padding-block: 1.4rem; }
+nav .mark { font-family: var(--font-display); font-weight: 600; font-size: 0.95rem; letter-spacing: 0.04em; color: var(--text); }
+nav .mark span { color: var(--pink); }
+nav ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; list-style: none; margin: 0; padding: 0; font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; }
+nav ul a { color: var(--muted); padding-bottom: 3px; border-bottom: 2px solid transparent; }
+nav ul a:hover { color: var(--text); text-decoration: none; }
+nav ul a.on { color: var(--text); border-bottom-color: var(--pink); }
+
+/* hero */
+.hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: 2rem; align-items: center; padding-block: 2.5rem 4.5rem; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.82rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--pink); margin: 0 0 1.1rem; }
+h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.3rem, 7vw, 4.6rem); line-height: 1.02; letter-spacing: -0.02em; margin: 0 0 1.2rem; text-wrap: balance; }
+h1 .grad { background: linear-gradient(100deg, var(--violet), var(--pink)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.now { font-family: var(--font-mono); font-size: 0.95rem; color: var(--muted); margin: 0 0 1.1rem; }
+.now b { display: inline-block; color: var(--text); font-weight: 500; border-bottom: 2px solid var(--pink); transition: opacity 0.25s, transform 0.25s; }
+.now b.out { opacity: 0; transform: translateY(6px); }
+.lede { font-size: 1.12rem; color: #d8cef2; max-width: 36em; margin: 0 0 1.3rem; }
+.hero-skills { display: flex; flex-wrap: wrap; gap: 0.45rem; list-style: none; margin: 0 0 1.8rem; padding: 0; }
+.hero-skills li { font-family: var(--font-mono); font-size: 0.8rem; padding: 0.32rem 0.8rem; border-radius: 999px; border: 1px solid rgba(255, 93, 177, 0.4); color: var(--text); background: rgba(255, 93, 177, 0.1); }
+.hero-skills li:hover { background: rgba(255, 93, 177, 0.22); }
+.cta { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+.btn { display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--font-mono); font-size: 0.85rem; letter-spacing: 0.04em; padding: 0.75rem 1.2rem; border-radius: 999px; border: 1px solid var(--line); color: var(--text); background: rgba(22, 11, 46, 0.6); cursor: pointer; transition: transform 0.15s, border-color 0.15s; }
+.btn:hover { border-color: var(--pink); text-decoration: none; transform: translateY(-2px); }
+.btn.primary { background: linear-gradient(100deg, var(--violet), var(--pink)); border-color: transparent; color: #12041f; font-weight: 500; }
+
+.galaxy { position: relative; width: min(100%, 460px); aspect-ratio: 1; margin: 0 auto; }
+.galaxy canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
+.galaxy canvas.drag { cursor: grabbing; }
+.galaxy-hint { text-align: center; font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin: 0.6rem 0 0; }
+
+/* sections */
+section { padding-block: 3.2rem; border-top: 1px solid var(--line); scroll-margin-top: 1rem; }
+h2 { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.5rem, 4vw, 2.2rem); line-height: 1.15; margin: 0 0 1.8rem; text-wrap: balance; }
+h3 { font-family: var(--font-display); font-weight: 600; font-size: 1.08rem; line-height: 1.3; margin: 0 0 0.6rem; text-wrap: balance; }
+h4 { font-family: var(--font-mono); font-weight: 500; font-size: 0.76rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--pink); margin: 0 0 0.7rem; }
+p { margin: 0 0 1rem; }
+
+.about { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); gap: 2.4rem; }
+.about p { color: #d8cef2; max-width: 38em; }
+.readout { align-self: start; margin: 0; border: 1px solid var(--line); border-radius: 14px; background: rgba(22, 11, 46, 0.7); padding: 1.1rem 1.3rem; font-family: var(--font-mono); font-size: 0.82rem; }
+.readout div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 1rem; padding: 0.6rem 0; border-bottom: 1px dashed var(--line); }
+.readout div:last-child { border-bottom: 0; }
+.readout dt { color: var(--muted); }
+.readout dd { margin: 0; color: var(--text); text-align: right; }
+.readout dd b { color: var(--pink); font-weight: 500; }
+
+/* log */
+.log { border: 1px solid var(--line); border-radius: 16px; padding: 1.6rem; background: rgba(22, 11, 46, 0.7); }
+.log header { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; align-items: baseline; justify-content: space-between; margin-bottom: 0.8rem; }
+.log .when { font-family: var(--font-mono); font-size: 0.82rem; color: var(--pink); }
+.log .org { color: var(--muted); font-size: 0.95rem; margin: 0 0 1rem; }
+ul.dots { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.7rem; }
+ul.dots li { position: relative; padding-left: 1.5rem; color: #d8cef2; }
+ul.dots li::before { content: ""; position: absolute; left: 0.1rem; top: 0.62em; width: 7px; height: 7px; border-radius: 50%; background: var(--violet); box-shadow: 0 0 8px var(--violet); }
+
+/* projects */
+.projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 1.2rem; }
+.card { position: relative; display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line); border-radius: 16px; padding: 1.5rem; overflow: hidden; background: linear-gradient(170deg, rgba(34, 16, 70, 0.8), rgba(14, 7, 30, 0.85)); transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0px)); transition: transform 0.15s ease-out, border-color 0.2s, opacity 0.25s, box-shadow 0.25s; scroll-margin-top: 2rem; }
+.card::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.2s; background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 93, 177, 0.18), transparent 70%); }
+.card > * { position: relative; }
+.card:hover { border-color: var(--pink); --ty: -3px; }
+.card:hover::before { opacity: 1; }
+.card.dim { opacity: 0.35; }
+.card.hit { border-color: var(--pink); box-shadow: 0 0 0 1px var(--pink), 0 0 34px rgba(255, 93, 177, 0.28); }
+.card .tag { font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--pink); margin-bottom: 0.7rem; }
+.card ul.dots { flex: 1; margin-bottom: 1.2rem; font-size: 0.97rem; }
+.card .metric { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 0.5rem 0.7rem; margin-bottom: 1rem; background: rgba(7, 3, 15, 0.5); }
+.card .metric b { color: var(--pink); font-weight: 500; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 1.1rem; padding: 0; list-style: none; }
+.chips li { font-family: var(--font-mono); font-size: 0.74rem; padding: 0.25rem 0.65rem; border-radius: 999px; border: 1px solid var(--line); color: #d8cef2; background: rgba(155, 107, 255, 0.08); }
+.card a.src { font-family: var(--font-mono); font-size: 0.82rem; }
+
+/* skills */
+.ai-panel { border: 1px solid rgba(255, 93, 177, 0.35); border-radius: 18px; padding: 1.7rem; background: linear-gradient(160deg, rgba(60, 24, 110, 0.55), rgba(18, 8, 38, 0.8)); box-shadow: 0 0 50px rgba(155, 107, 255, 0.12); }
+.ai-panel > h3 { font-size: 1.25rem; margin-bottom: 1.4rem; }
+.ai-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 1.6rem 2rem; }
+.ai-groups > div { min-width: 0; }
+.skills { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.chip { font-family: var(--font-mono); font-size: 0.82rem; padding: 0.4rem 0.85rem; border-radius: 999px; border: 1px solid var(--line); color: var(--text); background: rgba(155, 107, 255, 0.1); cursor: pointer; transition: transform 0.15s, background 0.15s, border-color 0.15s; }
+.chip:hover { border-color: var(--pink); transform: translateY(-2px); }
+.chip[aria-pressed="true"] { background: linear-gradient(100deg, var(--violet), var(--pink)); border-color: transparent; color: #12041f; font-weight: 500; }
+.also { margin-top: 1.6rem; border: 1px solid var(--line); border-radius: 16px; padding: 1.3rem 1.5rem; background: rgba(22, 11, 46, 0.6); }
+.also .chip { font-size: 0.76rem; padding: 0.3rem 0.7rem; }
+.skillstatus { margin: 1.2rem 0 0; font-family: var(--font-mono); font-size: 0.82rem; color: var(--muted); min-height: 1.6em; }
+.skillstatus a { margin-right: 0.8rem; }
+.skillstatus button { font-family: var(--font-mono); font-size: 0.78rem; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 0.15rem 0.7rem; cursor: pointer; margin-left: 0.4rem; }
+.skillstatus button:hover { border-color: var(--pink); }
+
+/* education + certs */
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 2rem; }
+.timeline { list-style: none; margin: 0; padding: 0 0 0 1.4rem; border-left: 1px solid var(--line); display: grid; gap: 1.5rem; }
+.timeline li { position: relative; }
+.timeline li::before { content: ""; position: absolute; left: calc(-1.4rem - 5px); top: 0.5em; width: 9px; height: 9px; border-radius: 50%; background: var(--pink); box-shadow: 0 0 10px var(--pink); }
+.timeline .yr { font-family: var(--font-mono); font-size: 0.8rem; color: var(--pink); }
+.timeline .score { font-family: var(--font-mono); font-size: 0.82rem; color: var(--muted); }
+.timeline h3 { font-size: 0.98rem; margin: 0.15rem 0 0.2rem; }
+.timeline p { margin: 0; color: #d8cef2; font-size: 0.95rem; }
+
+/* contact */
+.contact h2 { margin-bottom: 1rem; }
+.contact .intro { color: #d8cef2; max-width: 34em; }
+.rows { display: grid; gap: 0.8rem; margin-top: 1.6rem; max-width: 640px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; border: 1px solid var(--line); border-radius: 12px; padding: 0.8rem 1rem; background: rgba(22, 11, 46, 0.7); transition: border-color 0.15s; }
+.row:hover { border-color: rgba(255, 93, 177, 0.5); }
+.row .k { font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); width: 5.5rem; flex: none; }
+.row .val { flex: 1; min-width: 0; overflow-wrap: anywhere; user-select: all; }
+.row button { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 0.3rem 0.8rem; cursor: pointer; }
+.row button:hover { border-color: var(--pink); }
+footer { padding-block: 2.5rem 3rem; border-top: 1px solid var(--line); font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1rem; }
+
+@media (max-width: 760px) {
+  .hero, .about { grid-template-columns: minmax(0, 1fr); }
+  .galaxy { order: -1; width: min(86%, 340px); }
+  .hero { padding-block: 0.5rem 3rem; }
+  body { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .card, .btn, .chip, .now b { transition: none; }
+}
+</style>
+
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="nebula" aria-hidden="true"></div>
+<div id="bar" aria-hidden="true"></div>
+
+<div class="wrap">
+  <nav>
+    <div class="mark">P. SALOMI<span>.</span></div>
+    <ul id="navlinks">
+      <li><a href="#about">About me</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#education">Education</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <p class="eyebrow">AI · Generative AI · AI Agents</p>
+      <h1>Puppala <span class="grad">Salomi</span></h1>
+      <p class="now">Currently exploring: <b id="rot">Agentic AI</b></p>
+      <p class="lede">I am fascinated by Generative AI, AI agents and agentic AI, systems that reason, use tools and get work done on their own. I build with LLMs, RAG and LangChain, backed by a solid base in deep learning.</p>
+      <ul class="hero-skills" aria-label="AI skills">
+        <li>Generative AI</li><li>AI Agents</li><li>Agentic AI</li><li>LLMs</li><li>RAG</li><li>LangChain</li><li>Prompt Engineering</li><li>Deep Learning</li><li>NLP</li><li>Transformers</li><li>Python</li>
+      </ul>
+      <div class="cta">
+        <a class="btn primary" href="#projects">See my projects</a>
+        <a class="btn" href="#contact">Get in touch</a>
+        <a class="btn" href="https://github.com/PSalomi20" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+    <div>
+      <div class="galaxy"><canvas id="galaxy" role="img" aria-label="Interactive spiral galaxy with orbiting AI topics. Drag to spin it."></canvas></div>
+      <p class="galaxy-hint">Drag to spin · click for a pulse</p>
+    </div>
+  </header>
+
+  <section id="about">
+    <h2>About me</h2>
+    <div class="about">
+      <div>
+        <p>I am a Computer Science and Engineering graduate with a strong pull toward AI. Generative AI, AI agents and agentic AI are what I read about, experiment with and want to build my career on. I am most drawn to systems that do more than answer a question: they plan, call tools and finish tasks.</p>
+        <p>My foundation is deep learning and computer vision, using TensorFlow, Keras, PyTorch and OpenCV. I like carrying a model through to a working app with Flask and Next.js, so people can use it.</p>
+        <p>I am looking for a team where I can keep building with LLMs and agents.</p>
+      </div>
+      <dl class="readout">
+        <div><dt>Focus</dt><dd><b>Generative AI</b></dd></div>
+        <div><dt>Building toward</dt><dd><b>AI agents</b></dd></div>
+        <div><dt>Curious about</dt><dd><b>Agentic AI</b></dd></div>
+        <div><dt>Works with</dt><dd><b>LLMs, RAG, LangChain</b></dd></div>
+        <div><dt>Foundation</dt><dd><b>Deep learning, vision</b></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="skills">
+    <h2>Skills</h2>
+    <div class="ai-panel">
+      <h3>Artificial intelligence</h3>
+      <div class="ai-groups">
+        <div>
+          <h4>Generative AI &amp; agents</h4>
+          <ul class="skills"><li><button type="button" class="chip" aria-pressed="false">Generative AI</button></li><li><button type="button" class="chip" aria-pressed="false">AI Agents</button></li><li><button type="button" class="chip" aria-pressed="false">Agentic AI</button></li><li><button type="button" class="chip" aria-pressed="false">LLMs</button></li><li><button type="button" class="chip" aria-pressed="false">RAG</button></li><li><button type="button" class="chip" aria-pressed="false">LangChain</button></li><li><button type="button" class="chip" aria-pressed="false">Prompt Engineering</button></li></ul>
+        </div>
+        <div>
+          <h4>Machine &amp; deep learning</h4>
+          <ul class="skills"><li><button type="button" class="chip" aria-pressed="false">Python</button></li><li><button type="button" class="chip" aria-pressed="false">Machine Learning</button></li><li><button type="button" class="chip" aria-pressed="false">Deep Learning</button></li><li><button type="button" class="chip" aria-pressed="false">NLP</button></li><li><button type="button" class="chip" aria-pressed="false">Transformers</button></li><li><button type="button" class="chip" aria-pressed="false">ANN</button></li><li><button type="button" class="chip" aria-pressed="false">CNN</button></li><li><button type="button" class="chip" aria-pressed="false">RNN</button></li><li><button type="button" class="chip" aria-pressed="false">LSTM</button></li></ul>
+        </div>
+        <div>
+          <h4>Computer vision</h4>
+          <ul class="skills"><li><button type="button" class="chip" aria-pressed="false">YOLO</button></li><li><button type="button" class="chip" aria-pressed="false">SSD</button></li><li><button type="button" class="chip" aria-pressed="false">Faster R-CNN</button></li><li><button type="button" class="chip" aria-pressed="false">OpenCV</button></li></ul>
+        </div>
+        <div>
+          <h4>Frameworks</h4>
+          <ul class="skills"><li><button type="button" class="chip" aria-pressed="false">TensorFlow</button></li><li><button type="button" class="chip" aria-pressed="false">Keras</button></li><li><button type="button" class="chip" aria-pressed="false">PyTorch</button></li></ul>
+        </div>
+      </div>
+    </div>
+    <div class="also">
+      <h4>Also work with</h4>
+      <ul class="skills"><li><button type="button" class="chip" aria-pressed="false">Flask</button></li><li><button type="button" class="chip" aria-pressed="false">Next.js</button></li><li><button type="button" class="chip" aria-pressed="false">React.js</button></li><li><button type="button" class="chip" aria-pressed="false">Express.js</button></li><li><button type="button" class="chip" aria-pressed="false">HTML5</button></li><li><button type="button" class="chip" aria-pressed="false">CSS</button></li><li><button type="button" class="chip" aria-pressed="false">JavaScript</button></li><li><button type="button" class="chip" aria-pressed="false">Tailwind CSS</button></li><li><button type="button" class="chip" aria-pressed="false">MongoDB</button></li><li><button type="button" class="chip" aria-pressed="false">MySQL</button></li><li><button type="button" class="chip" aria-pressed="false">C</button></li><li><button type="button" class="chip" aria-pressed="false">Java</button></li><li><button type="button" class="chip" aria-pressed="false">Git</button></li><li><button type="button" class="chip" aria-pressed="false">GitHub</button></li><li><button type="button" class="chip" aria-pressed="false">Linux</button></li></ul>
+    </div>
+    <p class="skillstatus" id="skillstatus" aria-live="polite">Tap a skill to see which projects use it.</p>
+  </section>
+
+  <section id="projects">
+    <h2>Projects</h2>
+    <div class="projects">
+      <article class="card" id="proj-weapon" data-name="Weapon Detection" data-tags="ssd,faster r-cnn,tensorflow,keras,opencv,cnn,deep learning,python">
+        <div class="tag">Computer vision · Safety</div>
+        <h3>Weapon Detection using Web Cam</h3>
+        <ul class="dots">
+          <li>Built a weapon detection and alerting system with SSD and Faster R-CNN, trained on image and video datasets.</li>
+          <li>Used TensorFlow, Keras and OpenCV for detection, bounding boxes, alert mechanisms and real-time monitoring.</li>
+          <li>Evaluated CNN-based models on processed datasets, reaching accurate detection with fewer false alarms.</li>
+        </ul>
+        <ul class="chips"><li>SSD</li><li>Faster R-CNN</li><li>TensorFlow</li><li>Keras</li><li>OpenCV</li></ul>
+        <a class="src" href="https://github.com/PSalomi20" target="_blank" rel="noopener">View source on GitHub →</a>
+      </article>
+
+      <article class="card" id="proj-yolo" data-name="Robust YOLO Detection" data-tags="yolo,pytorch,opencv,deep learning,python">
+        <div class="tag">Robotics · Deep learning</div>
+        <h3>Robust YOLO-Based Object Detection for Robotic Manipulation</h3>
+        <div class="metric">Detection accuracy <b>92.2%</b> · Success rate <b>93.75%</b></div>
+        <ul class="dots">
+          <li>Built a detection system for robotic manipulation on a robust YOLO-based approach.</li>
+          <li>Implemented real-time detection with OpenCV and PyTorch, plus ROS and hand-eye calibration for accurate pose estimation.</li>
+          <li>Improved results under uneven lighting by adding feature fusion and attention mechanisms to YOLO.</li>
+        </ul>
+        <ul class="chips"><li>YOLO</li><li>PyTorch</li><li>OpenCV</li><li>ROS</li><li>Attention</li></ul>
+      </article>
+
+      <article class="card" id="proj-ingenious" data-name="Ingenious" data-tags="next.js,tailwind css,mongodb,javascript">
+        <div class="tag">Full stack · Payments</div>
+        <h3>Ingenious: A Crowdfunding Platform to Fund Your Projects</h3>
+        <ul class="dots">
+          <li>Built a crowdfunding platform for developers, creators and influencers with a responsive interface in Next.js and Tailwind CSS.</li>
+          <li>Every creator gets a public page by username where supporters pay through Razorpay, with payments handled securely on the server.</li>
+          <li>Added sign-in and a dashboard for managing account and payment settings, using NextAuth and MongoDB.</li>
+        </ul>
+        <ul class="chips"><li>Next.js</li><li>React</li><li>Tailwind CSS</li><li>NextAuth</li><li>MongoDB</li><li>Razorpay</li></ul>
+        <a class="src" href="https://github.com/PSalomi20/ingenious" target="_blank" rel="noopener">View source on GitHub →</a>
+      </article>
+
+      <article class="card" id="proj-college" data-name="College Assistance" data-tags="">
+        <div class="tag">Student support · GitHub</div>
+        <h3>College Assistance</h3>
+        <ul class="dots">
+          <li>A project built to assist students with information about their college.</li>
+        </ul>
+        <a class="src" href="https://github.com/PSalomi20/college-assistance" target="_blank" rel="noopener">View source on GitHub →</a>
+      </article>
+    </div>
+  </section>
+
+  <section id="experience">
+    <h2>Experience</h2>
+    <article class="log">
+      <header>
+        <h3>Internship: Linux OS &amp; Machine Learning</h3>
+        <span class="when">Feb 2025 – May 2025</span>
+      </header>
+      <p class="org">RCI, DRDL</p>
+      <ul class="dots">
+        <li>Worked hands-on with Linux system operations, from basic commands through shell scripting.</li>
+        <li>Built a dog breed classification model using InceptionV3 with Keras and TensorFlow.</li>
+        <li>Deployed the trained model in a Flask web application for real-time predictions and to observe its performance.</li>
+      </ul>
+    </article>
+  </section>
+
+  <section id="education">
+    <h2>Education &amp; certifications</h2>
+    <div class="two">
+      <div>
+        <ul class="timeline">
+          <li>
+            <span class="yr">2022 – 2026</span>
+            <h3>B.Tech, Computer Science &amp; Engineering</h3>
+            <p>Sri Indu Institution of Engineering and Technology</p>
+            <span class="score">CGPA 8.6</span>
+          </li>
+          <li>
+            <span class="yr">2020 – 2022</span>
+            <h3>MPC</h3>
+            <p>Narayana Junior College</p>
+            <span class="score">98%</span>
+          </li>
+          <li>
+            <span class="yr">2020</span>
+            <h3>SSC</h3>
+            <p>Hyderabad Sainik School</p>
+            <span class="score">CGPA 10.0</span>
+          </li>
+        </ul>
+      </div>
+      <div>
+        <ul class="timeline">
+          <li>
+            <span class="yr">Microsoft &amp; LinkedIn</span>
+            <h3>Career Essentials in Generative AI</h3>
+            <p>Certificate</p>
+          </li>
+          <li>
+            <span class="yr">Microsoft &amp; LinkedIn</span>
+            <h3>Career Essentials in Software Development</h3>
+            <p>Certificate</p>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <h2>Let's build something</h2>
+    <p class="intro">I am open to AI, machine learning and software roles and internships. Message me on LinkedIn, call, or find my work on GitHub.</p>
+    <div class="rows">
+      <div class="row"><span class="k">LinkedIn</span><a class="val" href="https://www.linkedin.com/in/puppala-salomi" target="_blank" rel="noopener">linkedin.com/in/puppala-salomi</a></div>
+      <div class="row"><span class="k">GitHub</span><a class="val" href="https://github.com/PSalomi20" target="_blank" rel="noopener">github.com/PSalomi20</a></div>
+      <div class="row"><span class="k">Email</span><span class="val">Available on request, message me on LinkedIn</span></div>
+      <div class="row"><span class="k">Phone</span><span class="val" id="v-phone">+91-7672089573</span><button type="button" data-copy="v-phone">Copy</button></div>
+      <div class="row"><span class="k">Location</span><span class="val">Hyderabad, Telangana 500059, India</span></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>© 2026 Puppala Salomi</span>
+    <span>Made under a lot of stars.</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var pointer = { x: -999, y: -999 };
+
+  /* ---------- background starfield (stars glow near the pointer) ---------- */
+  var sky = document.getElementById("sky");
+  var sctx = sky.getContext("2d");
+  var stars = [], shooters = [], w = 0, h = 0, running = true;
+  var palette = ["255,255,255", "255,255,255", "200,170,255", "255,150,215"];
+
+  function resizeSky() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth; h = window.innerHeight;
+    sky.width = w * dpr; sky.height = h * dpr;
+    sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var count = Math.round(Math.min(260, (w * h) / 5500));
+    stars = [];
+    for (var i = 0; i < count; i++) {
+      stars.push({
+        x: Math.random() * w, y: Math.random() * h,
+        r: Math.random() * 1.4 + 0.2,
+        c: palette[Math.floor(Math.random() * palette.length)],
+        p: Math.random() * 6.2832,
+        s: Math.random() * 0.02 + 0.005,
+        d: Math.random() * 0.12 + 0.02
+      });
+    }
+    drawSky(0);
+  }
+
+  function drawSky(t) {
+    sctx.clearRect(0, 0, w, h);
+    for (var i = 0; i < stars.length; i++) {
+      var st = stars[i];
+      var a = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(st.p + t * st.s));
+      var r = st.r;
+      var dx = st.x - pointer.x, dy = st.y - pointer.y;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 120) { var k = 1 - dist / 120; a = Math.min(1, a + k * 0.6); r += k * 1.8; }
+      sctx.beginPath();
+      sctx.fillStyle = "rgba(" + st.c + "," + a.toFixed(3) + ")";
+      sctx.arc(st.x, st.y, r, 0, 6.2832);
+      sctx.fill();
+      if (!reduce) {
+        st.y += st.d * 0.15;
+        if (st.y > h + 2) { st.y = -2; st.x = Math.random() * w; }
+      }
+    }
+    for (var j = shooters.length - 1; j >= 0; j--) {
+      var m = shooters[j];
+      var g = sctx.createLinearGradient(m.x, m.y, m.x - m.vx * 14, m.y - m.vy * 14);
+      g.addColorStop(0, "rgba(255,200,240," + m.life.toFixed(2) + ")");
+      g.addColorStop(1, "rgba(155,107,255,0)");
+      sctx.strokeStyle = g; sctx.lineWidth = 1.6;
+      sctx.beginPath(); sctx.moveTo(m.x, m.y); sctx.lineTo(m.x - m.vx * 14, m.y - m.vy * 14); sctx.stroke();
+      m.x += m.vx; m.y += m.vy; m.life -= 0.012;
+      if (m.life <= 0) shooters.splice(j, 1);
+    }
+  }
+
+  function skyLoop(t) {
+    if (!running) return;
+    drawSky(t);
+    requestAnimationFrame(skyLoop);
+  }
+
+  function launch() {
+    if (!reduce && running && shooters.length < 2) {
+      shooters.push({ x: Math.random() * w * 0.8 + w * 0.2, y: Math.random() * h * 0.35, vx: -(6 + Math.random() * 4), vy: 3 + Math.random() * 2.5, life: 1 });
+    }
+    setTimeout(launch, 5000 + Math.random() * 7000);
+  }
+
+  window.addEventListener("resize", resizeSky);
+  window.addEventListener("pointermove", function (e) { pointer.x = e.clientX; pointer.y = e.clientY; }, { passive: true });
+  document.addEventListener("click", function (e) {
+    if (reduce) return;
+    shooters.push({ x: e.clientX + 60, y: e.clientY - 40, vx: -7, vy: 3.6, life: 1 });
+  });
+  resizeSky();
+  if (!reduce) { requestAnimationFrame(skyLoop); setTimeout(launch, 3000); }
+
+  /* ---------- interactive spiral galaxy ---------- */
+  var gc = document.getElementById("galaxy");
+  var g = gc.getContext("2d");
+  var gsize = 0, gdpr = 1, N = 2400, P = [];
+  var tiltBase = 1.05, rollBase = -0.35;
+  var tiltT = tiltBase, rollT = rollBase, tilt = tiltBase, roll = rollBase;
+  var spin = 1, spinKick = 0, dragging = false, lastX = 0, lastY = 0, rings = [];
+  var gvisible = true, gtime = 0, glast = 0;
+  var topics = [
+    { name: "Gen AI", r: 0.46, sp: 0.55, off: 0 },
+    { name: "Agents", r: 0.64, sp: -0.42, off: 2.1 },
+    { name: "LLMs", r: 0.82, sp: 0.34, off: 4.0 },
+    { name: "RAG", r: 0.98, sp: -0.27, off: 1.0 }
+  ];
+  var stops = [
+    [0.0, [255, 244, 252]], [0.18, [255, 150, 205]], [0.5, [200, 110, 255]], [1.0, [105, 70, 220]]
+  ];
+  function colorAt(r) {
+    for (var i = 1; i < stops.length; i++) {
+      if (r <= stops[i][0]) {
+        var a = stops[i - 1], b = stops[i], f = (r - a[0]) / (b[0] - a[0]);
+        return [a[1][0] + (b[1][0] - a[1][0]) * f, a[1][1] + (b[1][1] - a[1][1]) * f, a[1][2] + (b[1][2] - a[1][2]) * f];
+      }
+    }
+    return stops[stops.length - 1][1];
+  }
+  function buildGalaxy() {
+    P = [];
+    for (var i = 0; i < N; i++) {
+      var arm = i % 3;
+      var r = Math.pow(Math.random(), 0.6);
+      var ang = arm * 2.0944 + r * 5.4 + (Math.random() - 0.5) * (0.55 * (1.15 - r) + 0.08);
+      var col = colorAt(r);
+      P.push({
+        r: r + (Math.random() - 0.5) * 0.04,
+        a: ang,
+        z: (Math.random() - 0.5) * 0.1 * (1.2 - r),
+        s: 0.5 + Math.random() * 1.5,
+        al: 0.35 + Math.random() * 0.5,
+        c: Math.round(col[0]) + "," + Math.round(col[1]) + "," + Math.round(col[2])
+      });
+    }
+  }
+  function sizeGalaxy() {
+    var rect = gc.getBoundingClientRect();
+    gdpr = Math.min(window.devicePixelRatio || 1, 2);
+    gsize = Math.max(120, rect.width);
+    gc.width = gsize * gdpr; gc.height = gsize * gdpr;
+    g.setTransform(gdpr, 0, 0, gdpr, 0, 0);
+  }
+  function project(x, y, z, R, cx, cy) {
+    var ct = Math.cos(tilt), st = Math.sin(tilt);
+    var y1 = y * ct - z * st, z1 = y * st + z * ct;
+    var cr = Math.cos(roll), sr = Math.sin(roll);
+    var x2 = x * cr - y1 * sr, y2 = x * sr + y1 * cr;
+    var sc = 1 / (1 - z1 * 0.5);
+    return { x: cx + x2 * R * sc, y: cy + y2 * R * sc, z: z1, s: sc };
+  }
+  function drawGalaxy() {
+    var R = gsize * 0.43, cx = gsize / 2, cy = gsize / 2;
+    g.clearRect(0, 0, gsize, gsize);
+    g.globalCompositeOperation = "lighter";
+    var halo = g.createRadialGradient(cx, cy, 0, cx, cy, R * 1.1);
+    halo.addColorStop(0, "rgba(255,120,200,0.30)");
+    halo.addColorStop(0.35, "rgba(155,107,255,0.14)");
+    halo.addColorStop(1, "rgba(155,107,255,0)");
+    g.fillStyle = halo; g.fillRect(0, 0, gsize, gsize);
+    for (var i = 0; i < P.length; i++) {
+      var p = P[i];
+      var ang = p.a + gtime * 0.35 * spin / (0.22 + p.r);
+      var q = project(Math.cos(ang) * p.r, Math.sin(ang) * p.r, p.z, R, cx, cy);
+      var sz = p.s * q.s * (gsize / 460);
+      g.fillStyle = "rgba(" + p.c + "," + p.al.toFixed(2) + ")";
+      g.fillRect(q.x, q.y, sz * 1.4, sz * 1.4);
+    }
+    var core = g.createRadialGradient(cx, cy, 0, cx, cy, R * 0.34);
+    core.addColorStop(0, "rgba(255,248,252,0.95)");
+    core.addColorStop(0.25, "rgba(255,150,210,0.6)");
+    core.addColorStop(1, "rgba(255,93,177,0)");
+    g.fillStyle = core; g.fillRect(0, 0, gsize, gsize);
+    g.globalCompositeOperation = "source-over";
+
+    var fs = Math.max(10, gsize * 0.032);
+    g.font = "500 " + fs + "px 'JetBrains Mono', monospace";
+    g.textAlign = "left"; g.textBaseline = "middle";
+    for (var k = 0; k < topics.length; k++) {
+      var tp = topics[k], ta = tp.off + gtime * tp.sp;
+      var o = project(Math.cos(ta) * tp.r, Math.sin(ta) * tp.r, 0, R, cx, cy);
+      var depth = Math.max(0.35, Math.min(1, 0.7 + o.z * 1.6));
+      g.beginPath();
+      g.strokeStyle = "rgba(255,255,255,0.05)";
+      for (var s = 0; s <= 48; s++) {
+        var sa = s / 48 * 6.2832, op = project(Math.cos(sa) * tp.r, Math.sin(sa) * tp.r, 0, R, cx, cy);
+        if (s === 0) g.moveTo(op.x, op.y); else g.lineTo(op.x, op.y);
+      }
+      g.stroke();
+      var glow = g.createRadialGradient(o.x, o.y, 0, o.x, o.y, fs * 1.1);
+      glow.addColorStop(0, "rgba(255,93,177," + (0.9 * depth).toFixed(2) + ")");
+      glow.addColorStop(1, "rgba(255,93,177,0)");
+      g.fillStyle = glow; g.beginPath(); g.arc(o.x, o.y, fs * 1.1, 0, 6.2832); g.fill();
+      g.fillStyle = "rgba(255,255,255," + depth.toFixed(2) + ")";
+      g.beginPath(); g.arc(o.x, o.y, fs * 0.22, 0, 6.2832); g.fill();
+      g.fillStyle = "rgba(240,234,252," + depth.toFixed(2) + ")";
+      g.fillText(tp.name, o.x + fs * 0.7, o.y - fs * 0.1);
+    }
+    for (var j = rings.length - 1; j >= 0; j--) {
+      var rg = rings[j];
+      g.beginPath();
+      g.strokeStyle = "rgba(255,93,177," + rg.a.toFixed(2) + ")";
+      g.lineWidth = 2;
+      for (var u = 0; u <= 64; u++) {
+        var ua = u / 64 * 6.2832, rp = project(Math.cos(ua) * rg.r, Math.sin(ua) * rg.r, 0, R, cx, cy);
+        if (u === 0) g.moveTo(rp.x, rp.y); else g.lineTo(rp.x, rp.y);
+      }
+      g.stroke();
+      rg.r += 0.025; rg.a -= 0.018;
+      if (rg.a <= 0) rings.splice(j, 1);
+    }
+  }
+  function galaxyLoop(now) {
+    if (!gvisible || document.hidden) { glast = 0; return; }
+    if (!glast) glast = now;
+    var dt = Math.min(0.05, (now - glast) / 1000); glast = now;
+    spinKick *= 0.94;
+    spin += (1 + spinKick - spin) * 0.08;
+    gtime += dt;
+    var sway = reduce ? 0 : Math.sin(gtime * 0.5) * 0.04;
+    tilt += (tiltT + sway - tilt) * 0.08;
+    roll += (rollT - roll) * 0.08;
+    drawGalaxy();
+    requestAnimationFrame(galaxyLoop);
+  }
+  function startGalaxy() { if (!reduce && gvisible && !document.hidden) { glast = 0; requestAnimationFrame(galaxyLoop); } }
+
+  buildGalaxy(); sizeGalaxy(); drawGalaxy();
+  window.addEventListener("resize", function () { sizeGalaxy(); drawGalaxy(); });
+  if (!reduce) {
+    gc.addEventListener("pointermove", function (e) {
+      var rect = gc.getBoundingClientRect();
+      var mx = (e.clientX - rect.left) / rect.width - 0.5, my = (e.clientY - rect.top) / rect.height - 0.5;
+      if (dragging) {
+        spinKick = Math.max(-6, Math.min(6, spinKick + (e.clientX - lastX) * 0.06));
+        lastX = e.clientX; lastY = e.clientY;
+      }
+      tiltT = tiltBase + my * 0.5;
+      rollT = rollBase + mx * 0.7;
+    });
+    gc.addEventListener("pointerleave", function () { tiltT = tiltBase; rollT = rollBase; });
+    gc.addEventListener("pointerdown", function (e) {
+      dragging = true; lastX = e.clientX; lastY = e.clientY; gc.classList.add("drag");
+      try { gc.setPointerCapture(e.pointerId); } catch (err) {}
+      rings.push({ r: 0.05, a: 0.9 });
+      spinKick += 2.5;
+    });
+    function endDrag() { dragging = false; gc.classList.remove("drag"); }
+    gc.addEventListener("pointerup", endDrag);
+    gc.addEventListener("pointercancel", endDrag);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (en) {
+        var was = gvisible; gvisible = en[0].isIntersecting;
+        if (gvisible && !was) startGalaxy();
+      }).observe(gc);
+    }
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) startGalaxy(); });
+    startGalaxy();
+  }
+
+  /* ---------- rotating interest line ---------- */
+  var rot = document.getElementById("rot");
+  var words = ["Agentic AI", "Generative AI", "AI Agents", "LLMs and RAG"], wi = 0;
+  setInterval(function () {
+    rot.classList.add("out");
+    setTimeout(function () { wi = (wi + 1) % words.length; rot.textContent = words[wi]; rot.classList.remove("out"); }, reduce ? 0 : 260);
+  }, 2600);
+
+  /* ---------- scroll progress + active nav link ---------- */
+  var bar = document.getElementById("bar");
+  var links = Array.prototype.slice.call(document.querySelectorAll("#navlinks a"));
+  var secs = links.map(function (a) { return document.querySelector(a.getAttribute("href")); });
+  var ticking = false;
+  function onScroll() {
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.transform = "scaleX(" + (max > 0 ? Math.min(1, window.scrollY / max) : 0) + ")";
+    var cur = -1;
+    for (var i = 0; i < secs.length; i++) { if (secs[i] && secs[i].getBoundingClientRect().top < window.innerHeight * 0.35) cur = i; }
+    links.forEach(function (a, i) { a.classList.toggle("on", i === cur); });
+    ticking = false;
+  }
+  window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  onScroll();
+
+  /* ---------- project cards: spotlight + tilt ---------- */
+  var cards = Array.prototype.slice.call(document.querySelectorAll(".card"));
+  cards.forEach(function (card) {
+    card.addEventListener("pointermove", function (e) {
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      var rect = card.getBoundingClientRect();
+      var px = (e.clientX - rect.left) / rect.width, py = (e.clientY - rect.top) / rect.height;
+      card.style.setProperty("--mx", (px * 100).toFixed(1) + "%");
+      card.style.setProperty("--my", (py * 100).toFixed(1) + "%");
+      if (!reduce) {
+        card.style.setProperty("--rx", ((0.5 - py) * 7).toFixed(2) + "deg");
+        card.style.setProperty("--ry", ((px - 0.5) * 9).toFixed(2) + "deg");
+      }
+    });
+    card.addEventListener("pointerleave", function () {
+      card.style.setProperty("--rx", "0deg"); card.style.setProperty("--ry", "0deg");
+    });
+  });
+
+  /* ---------- tap a skill, see the projects that use it ---------- */
+  var chips = Array.prototype.slice.call(document.querySelectorAll(".chip"));
+  var status = document.getElementById("skillstatus");
+  var idle = "Tap a skill to see which projects use it.";
+  function clearSkill() {
+    chips.forEach(function (c) { c.setAttribute("aria-pressed", "false"); });
+    cards.forEach(function (c) { c.classList.remove("dim", "hit"); });
+    status.textContent = idle;
+  }
+  chips.forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      var on = chip.getAttribute("aria-pressed") === "true";
+      if (on) { clearSkill(); return; }
+      chips.forEach(function (c) { c.setAttribute("aria-pressed", c === chip ? "true" : "false"); });
+      var key = chip.textContent.trim().toLowerCase();
+      var hits = [];
+      cards.forEach(function (card) {
+        var tags = (card.getAttribute("data-tags") || "").split(",");
+        var match = tags.indexOf(key) !== -1;
+        card.classList.toggle("hit", match);
+        card.classList.toggle("dim", !match);
+        if (match) hits.push(card);
+      });
+      status.textContent = "";
+      if (hits.length) {
+        var label = document.createElement("span");
+        label.textContent = chip.textContent.trim() + " is used in: ";
+        status.appendChild(label);
+        hits.forEach(function (card) {
+          var a = document.createElement("a");
+          a.href = "#" + card.id; a.textContent = card.getAttribute("data-name");
+          status.appendChild(a);
+        });
+      } else {
+        status.textContent = chip.textContent.trim() + " is a skill I am building on. It is not tagged on a project yet.";
+        cards.forEach(function (card) { card.classList.remove("dim"); });
+      }
+      var clear = document.createElement("button");
+      clear.type = "button"; clear.textContent = "Clear";
+      clear.addEventListener("click", clearSkill);
+      status.appendChild(clear);
+    });
+  });
+
+  /* ---------- copy buttons ---------- */
+  document.querySelectorAll("button[data-copy]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var el = document.getElementById(btn.getAttribute("data-copy"));
+      var text = el.textContent.trim();
+      function fallback() {
+        var range = document.createRange(); range.selectNodeContents(el);
+        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+        btn.textContent = "Selected";
+        setTimeout(function () { btn.textContent = "Copy"; }, 1600);
+      }
+      try {
+        navigator.clipboard.writeText(text).then(function () {
+          btn.textContent = "Copied";
+          setTimeout(function () { btn.textContent = "Copy"; }, 1600);
+        }, fallback);
+      } catch (e) { fallback(); }
+    });
+  });
+
+  document.addEventListener("visibilitychange", function () {
+    running = !document.hidden && !reduce;
+    if (running) requestAnimationFrame(skyLoop);
+  });
+})();
+</script>
+
+</body></html>
